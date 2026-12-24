@@ -642,7 +642,7 @@ static void layoutRoot(UIView *page) {
     [header layoutIfNeeded];
     SGRLibraryWash(page, header);
     SGRLibraryClearScrim(header);
-    if (SGRAppTurns() && !SGSpotifyUses92Architecture()) {
+    if (SGRMayBeWide() && !SGSpotifyUses92Architecture()) {
         // 9.1.x starts its chips at the screen's edge, on its side under the notch (seen on 9.1.90, 2026-12-22).
         UIScrollView *row = (UIScrollView *)SGRFindByIdentifier(header, @"Layout.CollectionView", &kChipRowKey);
         row.contentInsetAdjustmentBehavior = SGRSideways(header) ? UIScrollViewContentInsetAdjustmentAlways : UIScrollViewContentInsetAdjustmentNever;

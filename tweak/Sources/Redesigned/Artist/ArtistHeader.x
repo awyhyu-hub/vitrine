@@ -499,7 +499,7 @@ static void applyHeader(UIView *header, BOOL full) {
     // The cover beside the text goes with it.
     hero = objc_getAssociatedObject(container, &kHeroKey);
     CGFloat shown = sideways ? alpha : 1;
-    if (SGRAppTurns() && hero.alpha != shown) hero.alpha = shown;
+    if (SGRMayBeWide() && hero.alpha != shown) hero.alpha = shown;
 }
 
 // What the header shows besides its text: the logo, the buttons, More, and the watch on the buttons' row.
@@ -608,7 +608,7 @@ static void clearNavigationBar(UIView *header) {
 %ctor {
     if (!SGRedesignedUI()) return;
     %init;
-    if (SGRAppTurns()) {
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
         Class container = SGRPrivateSwiftClass(@"CreativeWorkPlatform_TemplateKit", @"HeaderContainer");
         if (container) %init(SGRArtistSideways, SGHeaderContainer = container);
         else SGLog(@"redesign artist: no HeaderContainer, so the header does not collapse on a phone on its side");

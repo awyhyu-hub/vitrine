@@ -119,7 +119,7 @@ static SGRArtworkField *putFieldUnder(UIView *page) {
 %hook SGRPlaylistList
 - (void)layoutSubviews {
     // On its side 9.1.x adds the notch to margins that already hold the songs in a column (seen on 9.1.90, 2026-12-22).
-    if (SGRAppTurns()) ((UIView *)self).insetsLayoutMarginsFromSafeArea = NO;
+    if (SGRMayBeWide()) ((UIView *)self).insetsLayoutMarginsFromSafeArea = NO;
     %orig;
     UIScrollView *list = (UIScrollView *)self;
     if (list.backgroundColor && SGIsBaseSurface(list.backgroundColor.CGColor)) list.backgroundColor = UIColor.clearColor;

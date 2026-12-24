@@ -131,28 +131,47 @@ static CGFloat sidewaysHeight(id<SGPlaylistHeaderHeights> header) {
     return SGRSidewaysHeaderHeight() + header.topAccessoryViewHeight;
 }
 
-%group SGRAppLandscape
+// The redesign's tab bar, search and now playing row are built for a compact width. UIKit calls the inner display
+// regular, so the app is told compact there, and told nothing again once it closes.
+static void fitRoot(UIViewController *root, CGSize size) {
+    if (@available(iOS 17.0, *)) {
+        if (SGRAppTurns() || SGRInnerSize(size)) {
+            root.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
+        } else if ([root.traitOverrides containsTrait:UITraitHorizontalSizeClass.class]) {
+            [root.traitOverrides removeTrait:UITraitHorizontalSizeClass.class];
+        }
+    }
+}
+
+// Every iPhone: a folding one is wide on its inner display whether or not the app is set to turn.
+%group SGRWideApp
 
 %hook SGRootController
 - (void)viewDidLoad {
     %orig;
     sg_root = (UIViewController *)self;
     // The largest phones are as wide as an iPad to UIKit on their side, and the tab bar is built for a phone's width.
-    if (@available(iOS 17.0, *)) sg_root.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
+    fitRoot(sg_root, sg_root.view.window.bounds.size);
+}
+
+- (void)viewWillLayoutSubviews {
+    UIViewController *root = (UIViewController *)self;
+    if (root.view.window) fitRoot(root, root.view.window.bounds.size);
+    %orig;
 }
 
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
-    void (^place)(void) = placeOfLists(((UIViewController *)self).view);
+    // A plain phone that stays upright has nothing to put back.
+    BOOL matters = SGRMayBeWide() || SGRInnerSize(size);
+    void (^place)(void) = matters ? placeOfLists(((UIViewController *)self).view) : nil;
     sg_turnedSince = YES;
+    fitRoot((UIViewController *)self, size);
     %orig;
+    if (!place) return;
     [coordinator animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
         place();
         SGRTabBarTurned();
     }];
-}
-
-- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
-    return orientations((UIViewController *)self);
 }
 %end
 
@@ -174,7 +193,7 @@ static char kSidewaysHeightKey;
     UIViewController<SGPlaylistHeaderHeights> *header = (UIViewController<SGPlaylistHeaderHeights> *)self;
     // Where the bar's title fades in is counted once, from the least height. A page that turned under another is told the new
     // one only after that count.
-    [header.headerController headerHeightDidChange:header.headerController.minimumHeaderHeight];
+    if (SGRMayBeWide()) [header.headerController headerHeightDidChange:header.headerController.minimumHeaderHeight];
     %orig;
     BOOL sideways = SGRSideways(header.view);
     objc_setAssociatedObject(header, &kSidewaysHeightKey, sideways ? @YES : nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -201,13 +220,24 @@ static char kSidewaysHeightKey;
 
 %end
 
+// Orientations are answered only when the app is set to turn.
+%group SGRAppTurning
+%hook SGRootController
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    return orientations((UIViewController *)self);
+}
+%end
+%end
+
 %ctor {
     if (!SGRedesignedUI()) return;
-    if (!SGRAppTurns()) return;
+    if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return;
     Class root = NSClassFromString(@"ContainerUI_RootUIInternalImpl.RootViewController"), home = NSClassFromString(@"Home_FunkisPageImpl.FunkisViewController"), header = NSClassFromString(@"SPTFreeTierPlaylistEncoreHeaderViewController");
     SGRequireClasses(@[@"ContainerUI_RootUIInternalImpl.RootViewController", @"Home_FunkisPageImpl.FunkisViewController", @"SPTFreeTierPlaylistEncoreHeaderViewController"]);
     if (!root) return;
-    %init(SGRAppLandscape, SGRootController = root, SGHomePage = home, SGPlaylistHeader = header);
+    %init(SGRWideApp, SGRootController = root, SGHomePage = home, SGPlaylistHeader = header);
+    if (!SGRAppTurns()) return;
+    %init(SGRAppTurning, SGRootController = root);
     // The player answers for itself while it is open; the app is asked again once it has gone.
     [NSNotificationCenter.defaultCenter addObserverForName:SGPlayerTransitionEndedNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
         // One that opened with no animation posts this notice alone.

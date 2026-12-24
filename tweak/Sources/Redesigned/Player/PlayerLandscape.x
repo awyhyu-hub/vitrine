@@ -269,6 +269,8 @@ static id<SPTPlayer> player(void) {
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
+    // Unfolded while open: the inner display has the player itself.
+    if (SGRInnerDisplay()) dispatch_async(dispatch_get_main_queue(), ^{ SGRPlayerShowLandscape(NO); });
     CGFloat width = self.view.bounds.size.width, height = self.view.bounds.size.height, rows = MIN(height, kTallest);
     CGFloat left = round(width * kColumnLeft), right = [self columnRight], column = right - left;
     CGFloat (^row)(CGFloat) = ^CGFloat(CGFloat share) { return round(height / 2 + (share - 0.5) * rows); };
@@ -815,8 +817,8 @@ static BOOL onItsSide(void) {
 // still with nothing over it.
 static void followPlayer(void) {
     if (sg_window) {
-        if (!belongs() || closedOntoTurningApp()) SGRPlayerShowLandscape(NO);
-    } else if (onItsSide() && !sg_shut && SGEnabled(SGRKeyLyricsLandscape) && belongs()
+        if (!belongs() || closedOntoTurningApp() || SGRInnerDisplay()) SGRPlayerShowLandscape(NO);
+    } else if (!SGRInnerDisplay() && onItsSide() && !sg_shut && SGEnabled(SGRKeyLyricsLandscape) && belongs()
                && SGPlayerIsOpen() && (SGRAppTurns() || !SGRPlayerIsTransitioning()) && !SGRPlayerCoveredBySheet()) {
         SGRPlayerShowLandscape(YES);
     }

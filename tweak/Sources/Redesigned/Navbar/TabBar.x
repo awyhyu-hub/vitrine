@@ -995,7 +995,7 @@ static void syncBarCore(UIView *stockBar, NSArray<UIView *> *sources, UIView *ac
     BOOL input = search && inputOwnsBar(active);
     // One row with the card while the app is on its side (TabBarMinimize.x), from the bar's first pass there.
     static BOOL wasSideways;
-    BOOL sideways = SGRSideways(stockBar.window);
+    BOOL sideways = SGRSidewaysShort(stockBar.window);
     if (sideways != wasSideways) sg_minimized = sg_minimizedTarget = wasSideways = sideways;
     if (input) sg_minimized = sg_minimizedTarget = NO;
     if (SGHidden(SGRKeyBottomSearch) && active && !SGRIsSearchTab(active)) sg_lastNonSearchTab = active;
@@ -1775,7 +1775,7 @@ void SGRTabBarTurned(void) {
 
 BOOL SGRTabBarKeepsMinimized(void) {
     // At an iPad's width Spotify's own transition runs (followTransition in PlayerMorph.x).
-    return !SGRLegacyTabBarOn() && ((SGEnabled(SGRKeyNavbarKeepMinimized) && !SGRReduceMotion()) || SGRSideways(sg_stockBar.window)) &&
+    return !SGRLegacyTabBarOn() && ((SGEnabled(SGRKeyNavbarKeepMinimized) && !SGRReduceMotion()) || SGRSidewaysShort(sg_stockBar.window)) &&
            sg_stockBar.window.traitCollection.horizontalSizeClass != UIUserInterfaceSizeClassRegular;
 }
 
@@ -1801,7 +1801,7 @@ CGRect SGRTabBarInlineSlot(UIView *host, CGFloat height) {
         ? CGRectGetMaxX(trail) - inset - apartItemW - gap
         : CGRectGetMaxX([stockBar convertRect:stockBar.bounds toView:host]) - inset;
     // On a phone on its side the bar has two heights, 83 as upright and 69, and UIKit's circle is as tall as what is over the inset.
-    CGFloat circle = SGRSideways(host.window) ? lead.size.height - kPlatterInset : kApartItemWidth;
+    CGFloat circle = SGRSidewaysShort(host.window) ? lead.size.height - kPlatterInset : kApartItemWidth;
     CGFloat middle = CGRectGetMinY(lead) + circle / 2.0;
     if (sg_searchMode) {
         CGRect search = [bar.superview convertRect:systemSearchSlot(bar.superview) toView:host];

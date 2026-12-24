@@ -15,6 +15,15 @@
 #define SGRKeyAppLandscape @"spotifyglass.redesign.landscape"
 BOOL SGRAppTurns(void);   // read once, at launch
 
+// A folding iPhone's inner display (iPhone Duo): a phone by idiom with a window wide both ways. It turns whatever the
+// app's supported orientations say, and can open or close at any moment, so never cache this.
+BOOL SGRInnerDisplay(void);
+BOOL SGRInnerSize(CGSize size);
+// Whether headers may have something sideways to undo: the app turns, or it has been on the inner display.
+BOOL SGRMayBeWide(void);
+// Sideways on a screen that is also short (a phone on its side, not the inner display): there the tab bar keeps to one row.
+BOOL SGRSidewaysShort(UIView *view);
+
 // Whether `view` is a page, a bar or a window of the app on its side. By its own width, which is what its layout goes by:
 // in the middle of a turn a view and its window do not agree.
 BOOL SGRSideways(UIView *view);

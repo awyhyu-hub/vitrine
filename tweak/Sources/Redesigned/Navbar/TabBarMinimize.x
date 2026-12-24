@@ -48,7 +48,7 @@ static void scrolled(UIScrollView *scrollView, CGFloat before) {
         // The capsule bar only comes back at the top of the page, and a scroll to the top that no finger made (a tap
         // on the status bar, Home tapped again) gets there too. That is a page that was off its top and now is on it:
         // any scroll view of the container laid out again at its own top (a shelf, a page of another tab) is not.
-        if (!SGRTabBarMinimized() || !SGRLegacyTabBarOn() || SGRSideways(scrollView.window)) return;
+        if (!SGRTabBarMinimized() || !SGRLegacyTabBarOn() || SGRSidewaysShort(scrollView.window)) return;
         UIEdgeInsets inset = scrollView.adjustedContentInset;
         CGFloat top = -inset.top, bottom = scrollView.contentSize.height + inset.bottom - scrollView.bounds.size.height;
         if (before > top + 1 && scrollView.contentOffset.y <= top + 1 && bottom - top >= kSGRMinimizeRange && inContainer(scrollView)) {
@@ -80,7 +80,7 @@ static void scrolled(UIScrollView *scrollView, CGFloat before) {
     if (scrollView.isTracking) sg_waitForTouch = NO;
     UIEdgeInsets inset = scrollView.adjustedContentInset;
     CGFloat top = -inset.top, bottom = scrollView.contentSize.height + inset.bottom - scrollView.bounds.size.height;
-    BOOL sideways = SGRSideways(scrollView.window);
+    BOOL sideways = SGRSidewaysShort(scrollView.window);
     BOOL allowMinimize = (SGEnabled(SGRKeyNavbarMinimize) || sideways) && !sg_waitForTouch;
     BOOL expandsOnUp = !SGRLegacyTabBarOn() || SGHidden(SGRKeyNavbarExpandOnScrollUp);
     BOOL squishOn = allowMinimize && squishSwitch;

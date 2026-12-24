@@ -261,7 +261,7 @@ static void dressSheetCard(UIView *view) {
     if (!SGClassNamed(view.superview.class, @"MixingBottomSheetContainerElement")) return;
     CGFloat width = view.bounds.size.width;
     if (width < 1) return;
-    if (width >= UIScreen.mainScreen.bounds.size.width - 1) {
+    if (width >= (view.window ? view.window.bounds.size.width : UIScreen.mainScreen.bounds.size.width) - 1) {
         glassBacking(view, &kCardGlassKey, SGRSheetCornerRadius(), kTopCorners, kMixBarPickerDim);
     } else {
         glassBacking(view, &kCardGlassKey, kCardRadius, kAllCorners, kMixDim);

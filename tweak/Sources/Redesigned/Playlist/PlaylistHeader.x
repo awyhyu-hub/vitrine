@@ -336,7 +336,7 @@ static void applyHero(UIView *layout, UIView *cover, UIImage *art, UIView *plane
     if (!SGRFullBleedCovers() && [cover.accessibilityIdentifier isEqualToString:@"Components.Header.UI.ArtworkImage"]) {
         hero.hidden = YES;
         // Concealed while the page was on its side.
-        if (SGRAppTurns() && cover.layer.hidden) SGRReveal(cover);
+        if (SGRMayBeWide() && cover.layer.hidden) SGRReveal(cover);
         return;
     }
     conceal(cover);

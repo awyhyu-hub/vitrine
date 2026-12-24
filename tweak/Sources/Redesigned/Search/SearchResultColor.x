@@ -40,7 +40,7 @@ static const CGFloat kWashHeight = 480;
     CGRect frame = self.bounds;
     CGFloat height = frame.size.height;
     // On a phone on its side Spotify's results start beside the notch, and the color goes on to the edge of the screen.
-    if (SGRAppTurns()) {
+    if (SGRMayBeWide()) {
         BOOL sideways = SGRSideways(self.window);
         CGRect screen = [self convertRect:self.window.bounds fromView:nil];
         if (sideways) frame = CGRectMake(CGRectGetMinX(screen), 0, screen.size.width, height);
